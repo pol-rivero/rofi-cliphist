@@ -66,7 +66,7 @@ impl ClipHistMode {
             .partition(|e| matches!(e, ClipHistEntry::Text { .. }));
 
         let delete_description = &config.delete_mode.description;
-        let instance = Self {
+        let mut instance = Self {
             rofi,
             cache,
             cliphist,
@@ -128,6 +128,11 @@ impl ClipHistMode {
             },
             mode: Mode::Text,
         };
+
+        // Let the compositor's launch shortcut (e.g. Super+V) reach rofi while it's open,
+        // so pressing it again switches between text and image mode
+        instance.txt.options.global_kb = true;
+        instance.img.options.global_kb = true;
 
         Ok(instance)
     }

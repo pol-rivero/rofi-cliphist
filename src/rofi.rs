@@ -43,6 +43,8 @@ pub struct RofiOptions {
     pub case_insensitive: bool,
     pub custom_kbs: Vec<KbCustom>,
     pub force_paged_scroll: bool,
+    /// Inhibit compositor shortcuts while rofi is open, so they reach rofi instead
+    pub global_kb: bool,
     pub show_message: bool,
     pub dmenu: bool,
     pub mesg: Option<String>,
@@ -67,6 +69,7 @@ impl Default for RofiOptions {
             case_insensitive: true,
             custom_kbs: vec![],
             force_paged_scroll: false,
+            global_kb: false,
             show_message: true,
             dmenu: true,
             format: Some("i".into()), // force return index instead of value
@@ -144,6 +147,9 @@ impl From<&RofiOptions> for Vec<String> {
         if val.force_paged_scroll {
             options.push("-scroll-method".into());
             options.push("0".into());
+        }
+        if val.global_kb {
+            options.push("-global-kb".into());
         }
         options.push("-kb-remove-char-forward".into());
         options.push("".into());

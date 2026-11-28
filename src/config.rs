@@ -86,13 +86,13 @@ impl Default for Config {
             ydotool: Ydotool::default(),
             image_mode_config: ModeConfig {
                 title: "Images".to_string(),
-                shortcut: "Super+c".to_string(),
+                shortcut: "Super+v".to_string(),
                 display_shortcut: "Super+V".to_string(),
                 description: "Switch to images".to_string(),
             },
             text_mode_config: ModeConfig {
                 title: "Texts".to_string(),
-                shortcut: "Super+c".to_string(),
+                shortcut: "Super+v".to_string(),
                 display_shortcut: "Super+V".to_string(),
                 description: "Switch to text".to_string(),
             },
@@ -144,7 +144,7 @@ impl Default for Ydotool {
 fn default_image_mode_config() -> ModeConfig {
     ModeConfig {
         title: "Images".to_string(),
-        shortcut: "Super+c".to_string(),
+        shortcut: "Super+v".to_string(),
         display_shortcut: "Super+V".to_string(),
         description: "Switch to images".to_string(),
     }
@@ -153,7 +153,7 @@ fn default_image_mode_config() -> ModeConfig {
 fn default_text_mode_config() -> ModeConfig {
     ModeConfig {
         title: "Texts".to_string(),
-        shortcut: "Super+c".to_string(),
+        shortcut: "Super+v".to_string(),
         display_shortcut: "Super+V".to_string(),
         description: "Switch to text".to_string(),
     }
