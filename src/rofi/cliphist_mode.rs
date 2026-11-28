@@ -26,6 +26,7 @@ pub struct ClipHistModeConfig {
     pub delete_mode: config::ModeConfig,
     pub delete_previous_mode: config::ModeConfig,
     pub delete_next_mode: config::ModeConfig,
+    pub type_entry_mode: config::ModeConfig,
 }
 
 /// A rofi "mode" to display the clipboard history
@@ -88,6 +89,12 @@ impl ClipHistMode {
                             &config.delete_mode.shortcut,
                             &config.delete_mode.display_shortcut,
                             delete_description,
+                        ),
+                        KbCustom::new(
+                            6,
+                            config.type_entry_mode.shortcut,
+                            config.type_entry_mode.display_shortcut,
+                            config.type_entry_mode.description,
                         ),
                     ],
                     false,
@@ -153,12 +160,7 @@ impl ClipHistMode {
 
                     let entry = current.entries.get(id).expect("Invalid id");
                     let cliphist_id = RofiEntry::id(entry);
-                    self.clipboard.copy(
-                        self.cliphist
-                            .value_of(cliphist_id)
-                            .context("Error getting cliphist entry")?,
-                    )?;
-                    self.ydotool.paste().context("Error pasting via ydotool")?;
+                    self.insert(cliphist_id, false)?;
                     return Ok(());
                 }
                 RofiResult::Keyboard { key, id } => {
@@ -188,6 +190,13 @@ impl ClipHistMode {
                                 self.cliphist.remove(RofiEntry::id(&entry))?;
                             }
                         }
+                        // kb-custom-6: type the entry instead of pasting it
+                        15 => {
+                            let entry = current.entries.get(id).expect("Invalid id");
+                            let cliphist_id = RofiEntry::id(entry);
+                            self.insert(cliphist_id, true)?;
+                            return Ok(());
+                        }
                         _ => bail!("Unexpected key: {}", key),
                     }
                 }
@@ -207,6 +216,25 @@ impl ClipHistMode {
                     return Ok(());
                 }
             }
+        }
+    }
+
+    /// Copy the entry to the clipboard and insert it into the focused window, either
+    /// pasting it with Ctrl+V or, when `type_text` is set, typing it key by key
+    /// (for apps that don't support Ctrl+V). Images are always pasted.
+    fn insert(&self, cliphist_id: String, type_text: bool) -> anyhow::Result<()> {
+        let content = self
+            .cliphist
+            .value_of(cliphist_id)
+            .context("Error getting cliphist entry")?;
+        self.clipboard.copy(content.clone())?;
+
+        if type_text && matches!(self.mode, Mode::Text) {
+            self.ydotool
+                .type_text(&content)
+                .context("Error typing via ydotool")
+        } else {
+            self.ydotool.paste().context("Error pasting via ydotool")
         }
     }
 

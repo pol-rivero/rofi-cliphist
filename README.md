@@ -136,6 +136,12 @@ It will show by default all non-binary cliphist entries. You can switch between
 text/image mode by using `Alt-t` / `Alt-i` and also delete entries using
 `Alt-d`, `Alt-p` (delete previous) and `Alt-n` (delete next).
 
+Selecting an entry with `Enter` pastes it into the focused window by simulating
+`Ctrl+V` through [ydotool](https://github.com/ReimuNotMoe/ydotool). For apps
+that don't support `Ctrl+V`, select a text entry with `Shift+Enter` instead to
+type it key by key (slower). Note that stock rofi binds `Shift+Return` to
+`kb-accept-alt`, so either rebind that or change `type_entry_config.shortcut`.
+
 ![Text Mode](./img/text-mode.png)
 
 ![Image Mode](./img/img-mode.png)
@@ -194,4 +200,10 @@ description = "Delete all entries before the selected one"
 title = "Delete next"
 shortcut = "Alt+n"
 description = "Delete all entries after the selected one"
+
+[type_entry_config]
+title = "Type"
+shortcut = "Shift+Return"
+display_shortcut = "Shift+Enter"
+description = "Type (for apps without Ctrl+V)"
 ```

@@ -85,6 +85,7 @@ fn main() -> anyhow::Result<()> {
             delete_mode: cfg.delete_mode_config,
             delete_previous_mode: cfg.delete_previous_config,
             delete_next_mode: cfg.delete_next_config,
+            type_entry_mode: cfg.type_entry_config,
         },
     )?
     .run()

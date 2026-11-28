@@ -26,6 +26,8 @@ pub struct Config {
     pub delete_previous_config: ModeConfig,
     #[serde(default = "default_delete_next_config")]
     pub delete_next_config: ModeConfig,
+    #[serde(default = "default_type_entry_config")]
+    pub type_entry_config: ModeConfig,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -102,6 +104,7 @@ impl Default for Config {
             },
             delete_previous_config: default_delete_previous_config(),
             delete_next_config: default_delete_next_config(),
+            type_entry_config: default_type_entry_config(),
         }
     }
 }
@@ -180,5 +183,14 @@ fn default_delete_next_config() -> ModeConfig {
         shortcut: "Alt+n".to_string(),
         display_shortcut: "Alt+N".to_string(),
         description: "Delete all entries after the selected one".to_string(),
+    }
+}
+
+fn default_type_entry_config() -> ModeConfig {
+    ModeConfig {
+        title: "Type".to_string(),
+        shortcut: "Shift+Return".to_string(),
+        display_shortcut: "Shift+Enter".to_string(),
+        description: "Type (for apps without Ctrl+V)".to_string(),
     }
 }

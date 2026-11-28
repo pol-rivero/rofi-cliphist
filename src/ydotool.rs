@@ -1,3 +1,5 @@
+use std::io::Write;
+
 use anyhow::{bail, Context};
 use log::trace;
 
@@ -10,6 +12,7 @@ pub fn new(bin: impl Into<String>) -> Ydotool {
 }
 
 impl Ydotool {
+    /// Paste the clipboard contents into the focused window by simulating Ctrl+V
     pub fn paste(&self) -> anyhow::Result<()> {
         trace!("Pasting from clipboard");
         // "29:1 47:1 47:0 29:0" = Ctrl+V
@@ -22,6 +25,36 @@ impl Ydotool {
             .arg("29:0")
             .spawn()
             .context("Error executing ydotool")?;
+
+        let status = child.wait().context("Error executing ydotool")?;
+        if !status.success() {
+            bail!("Error executing ydotool");
+        }
+        Ok(())
+    }
+
+    /// Type `content` into the focused window key by key
+    pub fn type_text(&self, content: &[u8]) -> anyhow::Result<()> {
+        trace!("Typing {} bytes", content.len());
+
+        // Reading from stdin disables escape sequences, so the text is typed verbatim
+        let mut child = std::process::Command::new(&self.bin)
+            .arg("type")
+            // Half of ydotool's defaults (20ms each); 0 drops/garbles characters
+            .arg("--key-delay=10")
+            .arg("--key-hold=10")
+            .arg("--file=-")
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+            .context("Error executing ydotool")?;
+
+        // Take stdin so it is closed (EOF) once written
+        child
+            .stdin
+            .take()
+            .context("Failed to open stdin")?
+            .write_all(content)
+            .context("Failed to write to stdin")?;
 
         let status = child.wait().context("Error executing ydotool")?;
         if !status.success() {
