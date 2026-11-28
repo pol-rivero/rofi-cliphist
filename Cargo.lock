@@ -346,6 +346,7 @@ dependencies = [
  "clap",
  "clap-verbosity-flag",
  "directories-next",
+ "libc",
  "log",
  "regex",
  "serde",
